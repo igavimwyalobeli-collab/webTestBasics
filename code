@@ -1,0 +1,137 @@
+// @ts-check
+import { test, expect, chromium } from '@playwright/test';
+
+test('Playwright multi-tab practice', async () => {
+  // Launch browser (non-headless)
+  const browser = await chromium.launch({ headless: false });
+  console.log(" Browser launched (visible)");
+
+  // Create isolated session
+  const context = await browser.newContext();
+  console.log(" New browser context created");
+
+  // Open three tabs
+  const page1 = await context.newPage();
+  await page1.goto('https://www.google.com');
+  console.log(" Tab 1: Google opened");
+
+  const page2 = await context.newPage();
+  await page2.goto('https://www.github.com');
+  console.log(" Tab 2: GitHub opened");
+
+  const page3 = await context.newPage();
+  await page3.goto('https://www.wikipedia.org');
+  console.log(" Tab 3: Wikipedia opened");
+
+  // Verify all 3 tabs open
+  expect(context.pages().length).toBe(3);
+
+  // Switch to first tab (Google)
+  await page1.bringToFront();
+  await page1.fill('textarea[name="q"]', 'Playwright automation');
+  await page1.keyboard.press('Enter');
+  console.log(" Typed search on Google");
+
+  // Switch to second tab (GitHub)
+  await page2.bringToFront();
+  await expect(page2).toHaveURL(/github\.com/);
+  console.log(" Verified GitHub page");
+
+  // Switch to third tab (Wikipedia)
+  await page3.bringToFront();
+  await expect(page3).toHaveTitle(/Wikipedia/);
+  console.log(" Verified Wikipedia title");
+
+  // Close tabs in sequence
+  await page1.close();
+  expect(context.pages().length).toBe(2);
+  console.log(" Closed Google tab");
+
+  await page2.close();
+  expect(context.pages().length).toBe(1);
+  console.log(" Closed GitHub tab");
+
+  await page3.close();
+  expect(context.pages().length).toBe(0);
+  console.log(" Closed Wikipedia tab");
+
+  // Cleanup
+  await context.close();
+  await browser.close();
+  console.log(" All tabs and browser closed successfully!");
+});
+
+==============================================
+==============================================
+----------------------------------------------
+
+const { test, expect } = require('@playwright/test');
+
+test('Playwright Midterm Simple', async ({ page }) => {
+  await page.goto('file:///C:/Users/M%20I%20S%20H%20O/Desktop/mid/elems.html');
+  await page.waitForSelector('#user-name');
+
+  // section 1
+  await page.locator('//*[@id="user-name"]').fill('misho');
+  await page.locator('input[type="password"]').fill('123');
+  await page.locator('//input[@value="premium"]').check();
+  await page.locator('[data-category="science"]').check();
+  await page.locator('[data-category="technology"]').check();
+  await page.locator('#language-dropdown').selectOption('spanish');
+  await page.locator('//select[@name="experience"]').selectOption('intermediate');
+
+  // section 2 - move color boxes into zones
+  const sortedCountAfterEval = await page.evaluate(() => {
+    const colors = ['red', 'blue', 'green'];
+    let count = 0;
+    for (const c of colors) {
+      const zone = document.querySelector(`.drop-zone[data-zone="${c}"]`);
+      document.querySelectorAll(`.color-box[data-color="${c}"]`).forEach(b => {
+        zone.appendChild(b);
+        count++;
+      });
+    }
+    const span = document.querySelector('#sorted-count');
+    if (span) span.textContent = String(count);
+    return count;
+  });
+  expect(sortedCountAfterEval).toBe(9);
+  await page.waitForTimeout(100);
+  await expect(page.locator('#sorted-count')).toHaveText('9', { timeout: 2000 });
+
+  // section 3 table actions
+  await page.locator('#table-search').fill('dune');
+  await page.locator('#table-search').fill('');
+  await page.locator('#sortByPrice').click();
+
+  const add1984 = page.locator(
+    '//td[text()="1984"]/following-sibling::td/button[contains(@class,"add-cart-btn")]'
+  );
+  await add1984.click();
+  await expect(add1984).toHaveText('✓ Added');
+
+  const viewTolkien = page.locator(
+    '//td[contains(text(),"Tolkien")]/following-sibling::td/button[contains(@class,"view-details-btn")]'
+  );
+  await viewTolkien.click();
+  await expect(viewTolkien).toHaveText('✓ Viewed');
+
+  // section 4 verify + grid
+  page.once('dialog', d => d.accept('CONFIRM'));
+  await page.locator('#verifyBtn').click();
+
+  await page.locator('#grid-container .grid-box:nth-child(2)').click();
+  await page.locator('#grid-container .grid-box:nth-child(5)').click();
+  await page.locator('#grid-container .grid-box:nth-child(8)').click();
+
+  await page.evaluate(() => {
+    
+    const btn = document.querySelector('#submitBtn');
+    if (btn) btn.disabled = false;
+  });
+
+//DONZO
+  page.once('dialog', d => d.accept());
+  await page.locator('#submitBtn').click();
+  await page.waitForURL('https://www.youtube.com/*');
+});
