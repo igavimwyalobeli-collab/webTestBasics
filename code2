@@ -1,0 +1,42 @@
+const { test, expect } = require('@playwright/test');
+const path = require('path');
+
+test('Student registration form automation', async ({ page }) => {
+
+  // Open the local HTML file
+  const filePath = path.resolve(__dirname, '../student-form.html');
+  await page.goto(`file://${filePath}`);
+
+  // 1. Select "Intermediate" from dropdown
+  await page.selectOption('#course-level', 'intermediate');
+
+  // 2. Enter Student ID
+  await page.fill('#student-id', 'STU12345');
+
+  // 3. Enter Full Name
+  await page.fill('#full-name', 'Alex Johnson');
+
+  // 4. Check JavaScript and Python
+  await page.check('#lang-javascript');
+  await page.check('#lang-python');
+
+  // 5. Select Evening schedule
+  await page.check('#schedule-evening');
+
+  // 6. Click Submit
+  await page.click('#submit-btn');
+
+  // Verify success message appears
+  const successMessage = page.locator('#success-message');
+  await expect(successMessage).toBeVisible();
+
+  // Optional extra verifications (good for exams)
+  await expect(successMessage).toContainText('Registration Successful');
+  await expect(successMessage).toContainText('Intermediate');
+  await expect(successMessage).toContainText('STU12345');
+  await expect(successMessage).toContainText('Alex Johnson');
+  await expect(successMessage).toContainText('JavaScript');
+  await expect(successMessage).toContainText('Python');
+  await expect(successMessage).toContainText('evening');
+});
+ 
